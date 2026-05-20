@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khan Academy — Módulo de Retroalimentación Conceptual Adaptativa</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --green:       #006B54;
+  --green2:      #00A651;
+  --green-light: #E8F5E9;
+  --blue:        #1865F2;
+  --blue-light:  #E8F0FE;
+  --purple:      #7B2CBF;
+  --purple-light:#F0E6FF;
+  --yellow:      #FFB100;
+  --yellow-light:#FFF8E1;
+  --red:         #D92B2B;
+  --red-light:   #FDECEA;
+  --gray:        #F7F8FA;
+  --border:      #E0E0E0;
+  --text:        #1C1D1F;
+  --muted:       #6D6E6F;
+  --font:        'Lato', sans-serif;
+}
+
+body { 
+  font-family: var(--font); 
+  background: linear-gradient(135deg, #F0F2F5 0%, #E8F5F7 100%);
+  min-height: 100vh;
+  padding-top: 72px;
+}
+
+/* ---- WELCOME SCREEN ---- */
+#welcome {
+  max-width: 640px; margin: 40px auto; background: white;
+  border-radius: 20px; overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+}
+
+.welcome-header {
+  background: linear-gradient(135deg, var(--green) 0%, var(--green2) 100%);
+  padding: 40px 32px;
+  display: flex; align-items: center; gap: 20px;
+}
+
+.welcome-header .logo { 
+  font-size: 56px; 
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.welcome-header h1 { 
+  color: white; 
+  font-size: 24px; 
+  font-weight: 900; 
+  line-height: 1.3; 
+}
+
+.welcome-header p { 
+  color: rgba(255,255,255,0.85); 
+  font-size: 13px; 
+  margin-top: 6px; 
+}
+
+.welcome-body { 
+  padding: 32px; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 20px; 
+}
+
+.problem-box {
+  background: linear-gradient(135deg, #FFF8E1 0%, #FFF3C7 100%);
+  border: 2px solid #FFB100;
+  border-radius: 14px; 
+  padding: 18px 20px;
+}
+
+.problem-box .box-title { 
+  font-size: 12px; 
+  font-weight: 900; 
+  color: #7A5500; 
+  text-transform: uppercase; 
+  letter-spacing: .08em; 
+  margin-bottom: 12px; 
+}
+
+.problem-box ul { 
+  padding-left: 20px; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 8px; 
+}
+
+.problem-box li { 
+  font-size: 13px; 
+  color: #5D4300; 
+  font-weight: 700; 
+}
+
+.mejora-box {
+  background: linear-gradient(135deg, var(--green-light) 0%, #D4F4E9 100%);
+  border: 2px solid var(--green2);
+  border-radius: 14px; 
+  padding: 18px 20px;
+}
+
+.mejora-box .box-title { 
+  font-size: 12px; 
+  font-weight: 900; 
+  color: #003D2B; 
+  text-transform: uppercase; 
+  letter-spacing: .08em; 
+  margin-bottom: 14px; 
+}
+
+.mejora-item { 
+  display: flex; 
+  gap: 12px; 
+  align-items: flex-start; 
+  margin-bottom: 10px; 
+  padding: 8px; 
+  border-radius: 8px;
+  background: rgba(255,255,255,0.5);
+}
+
+.mejora-item .icon { 
+  font-size: 20px; 
+  flex-shrink: 0; 
+  margin-top: 1px; 
+}
+
+.mejora-item strong { 
+  font-size: 13px; 
+  font-weight: 900; 
+  color: #003D2B; 
+  display: block; 
+}
+
+.mejora-item span { 
+  font-size: 12px; 
+  color: #005244; 
+  font-weight: 600; 
+}
+
+.how-box {
+  background: linear-gradient(135deg, var(--blue-light) 0%, #D4E5FE 100%);
+  border: 2px solid var(--blue);
+  border-radius: 14px; 
+  padding: 18px 20px;
+}
+
+.how-box .box-title { 
+  font-size: 12px; 
+  font-weight: 900; 
+  color: #0D47A1; 
+  text-transform: uppercase; 
+  letter-spacing: .08em; 
+  margin-bottom: 12px; 
+}
+
+.how-box ol { 
+  padding-left: 20px; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 8px; 
+}
+
+.how-box li { 
+  font-size: 13px; 
+  color: #1A3A8F; 
+  font-weight: 700; 
+}
+
+.start-btn {
+  width: 100%; 
+  padding: 16px; 
+  border-radius: 12px; 
+  border: none;
+  background: linear-gradient(135deg, var(--green) 0%, var(--green2) 100%);
+  color: white; 
+  font-size: 16px; 
+  font-weight: 900;
+  cursor: pointer; 
+  font-family: var(--font); 
+  letter-spacing: .04em;
+  box-shadow: 0 6px 20px rgba(0, 107, 84, 0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.start-btn:hover { 
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 107, 84, 0.4);
+}
+
+.start-btn:active {
+  transform: translateY(0);
+}
+
+/* ---- MAIN APP ---- */
+#app { display: none; min-height: calc(100vh - 72px); }
+#app.is-ready { display: block; }
+
+.app-wrap { 
+  max-width: 1200px; 
+  margin: 0 auto; 
+  padding: 24px 20px; 
+  display: grid; 
+  grid-template-columns: 260px 1fr; 
+  gap: 24px; 
+}
+
+/* SIDEBAR */
+.sidebar {
+  background: white; 
+  border-radius: 16px;
+  border: 1px solid var(--border); 
+  overflow: hidden;
+  height: fit-content; 
+  position: sticky; 
+  top: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.sidebar-logo {
+  background: linear-gradient(135deg, var(--green) 0%, var(--green2) 100%);
+  padding: 18px;
+  display: flex; 
+  align-items: center; 
+  gap: 12px;
+}
+
+.sidebar-logo span { 
+  color: white; 
+  font-size: 18px; 
+  font-weight: 900; 
+}
+
+.sidebar-logo .owl { 
+  font-size: 28px; 
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+.sidebar-nav { 
+  padding: 10px 0; 
+}
+
+.nav-item {
+  display: flex; 
+  align-items: center; 
+  gap: 12px;
+  padding: 13px 16px; 
+  cursor: pointer;
+  font-size: 14px; 
+  font-weight: 700; 
+  color: var(--muted);
+  border-left: 4px solid transparent;
+  transition: all .2s; 
+  border: none; 
+  background: none;
+  width: 100%; 
+  text-align: left; 
+  font-family: var(--font);
+}
+
+.nav-item:hover { 
+  background: var(--gray); 
+  color: var(--text); 
+}
+
+.nav-item.active { 
+  color: var(--green); 
+  background: var(--green-light); 
+  border-left: 4px solid var(--green); 
+}
+
+.nav-item .nav-icon { 
+  font-size: 20px; 
+  flex-shrink: 0; 
+}
+
+.sidebar-progress { 
+  padding: 16px; 
+  border-top: 1px solid var(--border); 
+}
+
+.progress-label { 
+  font-size: 12px; 
+  font-weight: 700; 
+  color: var(--muted); 
+  margin-bottom: 8px; 
+}
+
+.progress-bar { 
+  height: 10px; 
+  background: #E0E0E0; 
+  border-radius: 99px; 
+  overflow: hidden; 
+  margin-bottom: 12px;
+}
+
+.progress-fill { 
+  height: 100%; 
+  background: linear-gradient(90deg, var(--green), var(--green2));
+  border-radius: 99px; 
+  transition: width .5s; 
+}
+
+.xp-badge { 
+  display: flex; 
+  align-items: center; 
+  gap: 8px; 
+  font-size: 13px; 
+  font-weight: 700;
+}
+
+.xp-badge .xp { 
+  color: var(--yellow); 
+}
+
+.xp-badge .streak { 
+  color: var(--red); 
+}
+
+/* MAIN CONTENT */
+.main-content { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 20px; 
+}
+
+.screen { 
+  display: none; 
+}
+
+.screen.active { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 20px; 
+}
+
+/* CARDS */
+.card {
+  background: white; 
+  border-radius: 16px;
+  border: 1px solid var(--border); 
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transition: all 0.3s ease;
+  animation: slideInUp 0.4s ease;
+}
+
+.card:hover {
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  transform: translateY(-4px);
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-header {
+  padding: 18px 24px; 
+  border-bottom: 1px solid var(--border);
+  display: flex; 
+  align-items: center; 
+  gap: 12px;
+}
+
+.card-header h2 { 
+  font-size: 16px; 
+  font-weight: 900; 
+  color: var(--text); 
+}
+
+.card-header .tag {
+  padding: 4px 12px; 
+  border-radius: 99px; 
+  font-size: 11px; 
+  font-weight: 900;
+  text-transform: uppercase; 
+  letter-spacing: .05em;
+  margin-left: auto;
+}
+
+.tag-green { 
+  background: var(--green-light); 
+  color: var(--green); 
+}
+
+.tag-blue { 
+  background: var(--blue-light); 
+  color: var(--blue); 
+}
+
+.tag-purple {
+  background: var(--purple-light);
+  color: var(--purple);
+}
+
+.tag-yellow { 
+  background: var(--yellow-light); 
+  color: #7A5500; 
+}
+
+.tag-red { 
+  background: var(--red-light); 
+  color: var(--red); 
+}
+
+.card-body { 
+  padding: 24px; 
+}
+
+/* EXERCISE COUNTER */
+.exercise-counter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, var(--blue-light) 0%, #D4E5FE 100%);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue);
+  border: 2px solid var(--blue);
+  box-shadow: 0 4px 12px rgba(24, 101, 242, 0.15);
+  animation: slideInDown 0.4s ease;
+}
+
+.counter-dot {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: 300px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #E0E0E0;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.dot:hover {
+  transform: scale(1.2);
+  background: #BBB;
+}
+
+.dot.active {
+  background: var(--blue);
+  box-shadow: 0 0 8px rgba(24, 101, 242, 0.6);
+  transform: scale(1.3);
+}
+
+.dot.done {
+  background: var(--green2);
+}
+
+.dot.done.active {
+  background: var(--blue);
+}
+
+/* EXERCISE SCREEN */
+.exercise-prompt {
+  font-size: 17px; 
+  font-weight: 700; 
+  color: var(--text);
+  line-height: 1.6; 
+  margin-bottom: 18px;
+}
+
+.exercise-prompt .math {
+  display: block; 
+  text-align: center;
+  font-size: 26px; 
+  font-weight: 900; 
+  color: white;
+  background: linear-gradient(135deg, var(--blue) 0%, #1549D8 100%);
+  border-radius: 12px;
+  padding: 18px; 
+  margin: 14px 0; 
+  letter-spacing: .02em;
+}
+
+.options { 
+  display: grid; 
+  grid-template-columns: 1fr 1fr; 
+  gap: 12px; 
+  margin-bottom: 18px; 
+}
+
+.option-btn {
+  padding: 14px 16px; 
+  border-radius: 10px;
+  border: 2.5px solid var(--border); 
+  background: white;
+  font-size: 15px; 
+  font-weight: 700; 
+  color: var(--text);
+  cursor: pointer; 
+  font-family: var(--font);
+  transition: all .2s; 
+  text-align: center;
+}
+
+.option-btn:hover { 
+  border-color: var(--blue); 
+  color: var(--blue); 
+  background: var(--blue-light);
+  transform: translateY(-2px);
+}
+
+.option-btn.selected { 
+  border-color: var(--blue); 
+  background: var(--blue-light); 
+  color: var(--blue); 
+}
+
+.option-btn.correct { 
+  border-color: var(--green2); 
+  background: var(--green-light); 
+  color: var(--green);
+  animation: pulse 0.5s;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.option-btn.wrong { 
+  border-color: var(--red); 
+  background: var(--red-light); 
+  color: var(--red);
+  animation: shake 0.3s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.hint-area {
+  background: linear-gradient(135deg, var(--yellow-light) 0%, #FFF9D6 100%);
+  border: 2px solid var(--yellow);
+  border-radius: 10px; 
+  padding: 14px 16px;
+  font-size: 13px; 
+  font-weight: 700; 
+  color: #6D4C00;
+  display: none; 
+  margin-bottom: 14px;
+}
+
+.hint-area .hint-title { 
+  font-weight: 900; 
+  margin-bottom: 6px; 
+  font-size: 14px; 
+}
+
+.action-row { 
+  display: flex; 
+  gap: 12px; 
+  align-items: center; 
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 12px 24px; 
+  border-radius: 10px; 
+  border: none;
+  font-size: 14px; 
+  font-weight: 900; 
+  cursor: pointer;
+  font-family: var(--font); 
+  transition: all .2s;
+}
+
+.btn:hover { 
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-green { 
+  background: linear-gradient(135deg, var(--green) 0%, var(--green2) 100%);
+  color: white; 
+}
+
+.btn-blue { 
+  background: linear-gradient(135deg, var(--blue) 0%, #1549D8 100%);
+  color: white; 
+}
+
+.btn-outline { 
+  background: white; 
+  color: var(--muted); 
+  border: 2px solid var(--border); 
+}
+
+.btn-yellow { 
+  background: linear-gradient(135deg, var(--yellow) 0%, #F29E00 100%);
+  color: white; 
+}
+
+.btn:disabled { 
+  opacity: .5; 
+  cursor: not-allowed; 
+}
+
+/* FEEDBACK SCREEN */
+.step-list { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 10px; 
+}
+
+.step-item {
+  display: flex; 
+  gap: 14px; 
+  align-items: flex-start;
+  padding: 14px 16px; 
+  border-radius: 10px;
+  border: 2px solid var(--border); 
+  background: white;
+}
+
+.step-num {
+  width: 32px; 
+  height: 32px; 
+  border-radius: 50%;
+  display: flex; 
+  align-items: center; 
+  justify-content: center;
+  font-size: 14px; 
+  font-weight: 900; 
+  flex-shrink: 0;
+}
+
+.step-num.ok { 
+  background: var(--green-light); 
+  color: var(--green); 
+}
+
+.step-num.bad { 
+  background: var(--red-light); 
+  color: var(--red); 
+}
+
+.step-num.neutral { 
+  background: var(--gray); 
+  color: var(--muted); 
+}
+
+.step-body { 
+  flex: 1; 
+}
+
+.step-title { 
+  font-size: 13px; 
+  font-weight: 900; 
+  color: var(--text); 
+  margin-bottom: 4px; 
+}
+
+.step-detail { 
+  font-size: 12px; 
+  color: var(--muted); 
+  font-weight: 600; 
+}
+
+.step-item.error-step { 
+  border-color: var(--red); 
+  background: var(--red-light); 
+}
+
+.step-item.error-step .step-title { 
+  color: var(--red); 
+}
+
+.error-summary {
+  background: linear-gradient(135deg, var(--red-light) 0%, #FADCDC 100%);
+  border: 2px solid var(--red);
+  border-radius: 10px; 
+  padding: 16px 18px; 
+  display: flex; 
+  gap: 14px;
+}
+
+.error-summary.success {
+  background: linear-gradient(135deg, var(--green-light) 0%, #D4F4E9 100%);
+  border-color: var(--green2);
+}
+
+.error-summary .icon { 
+  font-size: 28px; 
+  flex-shrink: 0; 
+}
+
+.error-summary .etitle { 
+  font-size: 14px; 
+  font-weight: 900; 
+  color: var(--red); 
+  margin-bottom: 4px; 
+}
+
+.error-summary.success .etitle {
+  color: var(--green);
+}
+
+.error-summary .edesc { 
+  font-size: 13px; 
+  color: #8B1A1A; 
+  font-weight: 600; 
+}
+
+.error-summary.success .edesc {
+  color: #004D38;
+}
+
+.video-rec {
+  background: linear-gradient(135deg, #FFFDE7 0%, #FFF9C4 100%);
+  border: 2px solid var(--yellow);
+  border-radius: 10px; 
+  padding: 14px 16px;
+  display: flex; 
+  align-items: center; 
+  gap: 14px; 
+  cursor: pointer;
+  transition: all .2s;
+}
+
+.video-rec:hover { 
+  background: #FFF8D6;
+  transform: translateY(-2px);
+}
+
+.video-thumb {
+  width: 72px; 
+  height: 48px; 
+  background: linear-gradient(135deg, #222, #444);
+  border-radius: 8px; 
+  flex-shrink: 0;
+  display: flex; 
+  align-items: center; 
+  justify-content: center;
+  font-size: 24px;
+}
+
+.video-title { 
+  font-size: 13px; 
+  font-weight: 900; 
+  color: var(--text); 
+}
+
+.video-sub { 
+  font-size: 12px; 
+  color: var(--muted); 
+  font-weight: 600; 
+  margin-top: 2px; 
+}
+
+/* KNOWLEDGE MAP */
+.knowledge-map { 
+  display: grid; 
+  grid-template-columns: repeat(3, 1fr); 
+  gap: 12px; 
+}
+
+.skill-node {
+  border-radius: 12px; 
+  padding: 14px;
+  border: 2.5px solid transparent; 
+  text-align: center;
+  cursor: pointer; 
+  transition: transform .2s;
+}
+
+.skill-node:hover { 
+  transform: scale(1.05); 
+}
+
+.skill-node.mastered { 
+  background: var(--green-light); 
+  border-color: var(--green2); 
+}
+
+.skill-node.learning { 
+  background: var(--blue-light); 
+  border-color: var(--blue); 
+}
+
+.skill-node.needs-review { 
+  background: var(--red-light); 
+  border-color: var(--red); 
+}
+
+.skill-node.locked { 
+  background: var(--gray); 
+  border-color: var(--border); 
+  opacity: .6; 
+}
+
+.skill-icon { 
+  font-size: 28px; 
+  margin-bottom: 6px; 
+}
+
+.skill-name { 
+  font-size: 12px; 
+  font-weight: 900; 
+  color: var(--text); 
+  margin-bottom: 6px; 
+}
+
+.skill-bar { 
+  height: 6px; 
+  border-radius: 99px; 
+  background: #E0E0E0; 
+  overflow: hidden; 
+}
+
+.skill-bar-fill { 
+  height: 100%; 
+  border-radius: 99px; 
+}
+
+.mastered .skill-bar-fill { 
+  background: var(--green2); 
+  width: 100%; 
+}
+
+.learning .skill-bar-fill { 
+  background: var(--blue); 
+  width: 60%; 
+}
+
+.needs-review .skill-bar-fill { 
+  background: var(--red); 
+  width: 30%; 
+}
+
+.locked .skill-bar-fill { 
+  background: #CCC; 
+  width: 0%; 
+}
+
+.skill-pct { 
+  font-size: 11px; 
+  font-weight: 700; 
+  color: var(--muted); 
+  margin-top: 6px; 
+}
+
+/* PROGRESS SCREEN */
+.stats-row { 
+  display: grid; 
+  grid-template-columns: repeat(3,1fr); 
+  gap: 14px; 
+  margin-bottom: 20px; 
+}
+
+.stat-box {
+  background: linear-gradient(135deg, var(--gray) 0%, #F0F2F5 100%);
+  border-radius: 12px;
+  padding: 16px; 
+  text-align: center; 
+  border: 1px solid var(--border);
+}
+
+.stat-val { 
+  font-size: 32px; 
+  font-weight: 900; 
+}
+
+.stat-label { 
+  font-size: 12px; 
+  color: var(--muted); 
+  font-weight: 700; 
+  margin-top: 4px; 
+}
+
+.error-pattern { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 10px; 
+}
+
+.pattern-row { 
+  display: flex; 
+  align-items: center; 
+  gap: 12px; 
+}
+
+.pattern-name { 
+  font-size: 13px; 
+  font-weight: 700; 
+  color: var(--text); 
+  width: 180px; 
+  flex-shrink: 0; 
+}
+
+.pattern-bar-wrap { 
+  flex: 1; 
+  height: 10px; 
+  background: #E0E0E0; 
+  border-radius: 99px; 
+  overflow: hidden; 
+}
+
+.pattern-bar-fill { 
+  height: 100%; 
+  border-radius: 99px; 
+}
+
+.pattern-pct { 
+  font-size: 12px; 
+  font-weight: 900; 
+  width: 40px; 
+  text-align: right; 
+}
+
+.rec-exercises { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 10px; 
+}
+
+.rec-ex {
+  display: flex; 
+  align-items: center; 
+  gap: 14px;
+  padding: 13px 16px; 
+  border-radius: 10px;
+  border: 2px solid var(--border); 
+  background: white;
+  cursor: pointer; 
+  transition: all .2s;
+}
+
+.rec-ex:hover { 
+  border-color: var(--blue); 
+  background: var(--blue-light);
+  transform: translateY(-2px);
+}
+
+.rec-ex .icon { 
+  font-size: 24px; 
+}
+
+.rec-ex .info { 
+  flex: 1; 
+}
+
+.rec-ex .name { 
+  font-size: 13px; 
+  font-weight: 900; 
+  color: var(--text); 
+}
+
+.rec-ex .sub { 
+  font-size: 12px; 
+  color: var(--muted); 
+  font-weight: 600; 
+  margin-top: 2px; 
+}
+
+.difficulty { 
+  padding: 4px 12px; 
+  border-radius: 99px; 
+  font-size: 11px; 
+  font-weight: 900; 
+}
+
+.diff-hard { 
+  background: var(--red-light); 
+  color: var(--red); 
+}
+
+.diff-med { 
+  background: var(--yellow-light); 
+  color: #7A5500; 
+}
+
+.diff-easy { 
+  background: var(--green-light); 
+  color: var(--green); 
+}
+
+/* CONFETTI */
+#confetti-canvas { 
+  display:none; 
+  position:fixed; 
+  inset:0; 
+  pointer-events:none; 
+  z-index:999; 
+  width:100%; 
+  height:100%; 
+}
+
+.nav-exercises {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  justify-content: space-between;
+}
+
+.nav-btn {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  background: white;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-btn:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: var(--blue-light);
+}
+
+.nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 680px) {
+  .app-wrap { 
+    grid-template-columns: 1fr; 
+  }
+  .sidebar { 
+    position: static; 
+  }
+  .options { 
+    grid-template-columns: 1fr; 
+  }
+  .knowledge-map { 
+    grid-template-columns: repeat(2,1fr); 
+  }
+  .stats-row { 
+    grid-template-columns: 1fr; 
+  }
+}
+</style>
+</head>
+<body>
+<div id="user-nav" style="position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; gap: 10px; align-items: center; background: white; padding: 10px 16px; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.15);">
+  <span id="user-name" style="background: #006B54; color: white; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 13px;">👤 Usuario</span>
+  <a href="/logout" style="background: #D92B2B; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 13px; cursor: pointer;">🚪 Salir</a>
+</div>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- WELCOME SCREEN -->
+<div id="welcome">
+  <div class="welcome-header">
+    <div class="logo">🦉</div>
+    <div>
+      <h1>Khan Academy<br>Módulo de Retroalimentación Conceptual Adaptativa</h1>
+      <p>Propuesta de mejora — Desarrollo y Multimedia</p>
+    </div>
+  </div>
+  <div class="welcome-body">
+    <div class="problem-box">
+      <div class="box-title">⚠️ Problema detectado en Khan Academy original</div>
+      <ul>
+        <li>Retroalimentación solo indica correcto / incorrecto</li>
+        <li>No señala en qué paso exacto ocurrió el error</li>
+        <li>Pistas genéricas, no adaptadas al tipo de error</li>
+        <li>No diferencia error de cálculo vs. error conceptual</li>
+        <li>No recomienda el video específico del concepto fallado</li>
+      </ul>
+    </div>
+    <div class="mejora-box">
+      <div class="box-title">✅ Mejoras implementadas en este prototipo</div>
+      <div class="mejora-item"><div class="icon">🎯</div><div><strong>Análisis del error paso a paso</strong><span>Muestra exactamente en cuál de los pasos del razonamiento falló el estudiante</span></div></div>
+      <div class="mejora-item"><div class="icon">🧠</div><div><strong>Clasificación del tipo de error</strong><span>Distingue entre error de cálculo, error conceptual y error de comprensión</span></div></div>
+      <div class="mejora-item"><div class="icon">🎥</div><div><strong>Recomendación de video contextual</strong><span>Sugiere el clip exacto del video para el concepto donde falló</span></div></div>
+      <div class="mejora-item"><div class="icon">🗺️</div><div><strong>Mapa de conocimiento actualizado</strong><span>Árbol de habilidades con nivel de dominio en tiempo real</span></div></div>
+      <div class="mejora-item"><div class="icon">📊</div><div><strong>Análisis de patrón de errores</strong><span><strong>15 ejercicios diferentes</strong> — Variedad de conceptos: lineal, fracciones, decimales y más</span></div></div>
+      <div class="mejora-item"><div class="icon">💡</div><div><strong>Pistas adaptativas por nivel</strong><span>3 niveles de ayuda que se ajustan al progreso del estudiante</span></div></div>
+    </div>
+    <div class="how-box">
+      <div class="box-title">📋 Cómo navegar el prototipo</div>
+      <ol>
+        <li><strong>📝 Ejercicios</strong> — Resuelve 15 ejercicios con retroalimentación inteligente</li>
+        <li><strong>🗺️ Mapa</strong> — Árbol de habilidades con dominio por tema</li>
+        <li><strong>📊 Progreso</strong> — Análisis de errores y recomendaciones</li>
+      </ol>
+    </div>
+    <button class="start-btn" onclick="startApp()">🚀 Iniciar prototipo</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="app-wrap">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-logo"><div class="owl">🦉</div><span>Khan Academy</span></div>
+      <div class="sidebar-nav">
+        <button class="nav-item active" onclick="showScreen('ejercicio')"><span class="nav-icon">📝</span> Ejercicios</button>
+        <button class="nav-item" onclick="showScreen('mapa')"><span class="nav-icon">🗺️</span> Mapa</button>
+        <button class="nav-item" onclick="showScreen('progreso')"><span class="nav-icon">📊</span> Progreso</button>
+      </div>
+      <div class="sidebar-progress">
+        <div class="progress-label">Dominio de la unidad</div>
+        <div class="progress-bar"><div class="progress-fill" id="unit-progress" style="width:0%"></div></div>
+        <div class="xp-badge">
+          <span class="xp">⭐ 0 XP</span>
+          <span class="streak">🔥 9 días</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-content">
+
+      <!-- PANTALLA: EJERCICIO -->
+      <div class="screen active" id="screen-ejercicio">
+
+        <!-- Contador de ejercicios -->
+        <div class="exercise-counter">
+          <span>Ejercicio <span id="current-ex">1</span> de <span id="total-ex">15</span></span>
+          <div class="counter-dot" id="counter-dots"></div>
+        </div>
+
+        <!-- Paso 1: Pregunta -->
+        <div class="card" id="step-question">
+          <div class="card-header">
+            <span style="font-size:20px;">📝</span>
+            <h2 id="exercise-title">Ejercicio de práctica</h2>
+            <span class="tag" id="exercise-tag">Ecuaciones lineales</span>
+          </div>
+          <div class="card-body">
+            <div class="exercise-prompt" id="exercise-prompt">
+              Resuelve la siguiente ecuación para encontrar el valor de x:
+              <span class="math" id="exercise-math">3x + 7 = 22</span>
+            </div>
+            <div class="options" id="options"></div>
+            <div class="hint-area" id="hint-box">
+              <div class="hint-title">💡 Pista adaptativa (nivel 1 de 3)</div>
+              <div id="hint-text">Recuerda que para despejar x debes primero eliminar el número que está sumando.</div>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-green" id="verify-btn" onclick="verifyAnswer()" disabled>✓ Verificar respuesta</button>
+              <button class="btn btn-outline" onclick="showHint()">💡 Pista</button>
+              <button class="btn btn-outline" onclick="playTTS()" id="tts-btn">🔊 Escuchar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paso 2: Retroalimentación -->
+        <div class="card" id="step-feedback" style="display:none;">
+          <div class="card-header" id="feedback-header">
+            <span style="font-size:20px;" id="feedback-icon">❌</span>
+            <h2 id="feedback-title">Análisis de tu respuesta</h2>
+            <span class="tag" id="feedback-tag">Error</span>
+          </div>
+          <div class="card-body" style="display:flex; flex-direction:column; gap:16px;">
+
+            <div class="error-summary" id="error-summary">
+              <div class="icon" id="summary-icon">🧠</div>
+              <div>
+                <div class="etitle" id="err-title">Error detectado</div>
+                <div class="edesc" id="err-desc">Descripción del error</div>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:13px; font-weight:900; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px;">📋 Análisis paso a paso</div>
+              <div class="step-list" id="step-list"></div>
+            </div>
+
+            <div class="video-rec" onclick="showVideoPlayer()">
+              <div class="video-thumb">▶️</div>
+              <div>
+                <div class="video-title" id="video-title">📹 Video recomendado</div>
+                <div class="video-sub" id="video-sub">Khan Academy · Concepto relacionado</div>
+              </div>
+            </div>
+
+            <div id="video-player" style="display:none; background:#111; border-radius:10px; padding:12px; overflow:hidden;">
+              <div style="position:relative; padding-bottom:56.25%; height:0; border-radius:8px; overflow:hidden; background:#000;">
+                <iframe id="video-iframe" title="Video recomendado" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:10px;">
+                <div style="color:#ccc; font-size:12px; font-weight:700;" id="video-player-label">Video del concepto</div>
+                <button class="btn btn-outline" style="font-size:12px; color:white; border-color:#666;" type="button" onclick="hideVideoPlayer()">✕ Cerrar</button>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button class="btn btn-green" onclick="nextQuestion()">Siguiente ejercicio →</button>
+              <button class="btn btn-outline" onclick="retryQuestion()">↩ Intentar de nuevo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navegación entre ejercicios -->
+        <div class="nav-exercises" id="nav-exercises">
+          <button class="nav-btn" id="prev-btn" onclick="previousQuestion()">← Anterior</button>
+          <button class="nav-btn" id="next-btn" onclick="nextQuestion()">Siguiente →</button>
+        </div>
+      </div>
+
+      <!-- PANTALLA: MAPA DE CONOCIMIENTO -->
+      <div class="screen" id="screen-mapa">
+        <div class="card">
+          <div class="card-header">
+            <span style="font-size:20px;">🗺️</span>
+            <h2>Mapa de conocimiento — Álgebra Básica</h2>
+          </div>
+          <div class="card-body">
+            <div style="display:flex; gap:16px; margin-bottom:16px; flex-wrap:wrap;">
+              <span style="font-size:12px; font-weight:700; color:var(--muted);">● <span style="color:var(--green2);">Dominado</span> &nbsp;&nbsp;● <span style="color:var(--blue);">Aprendiendo</span> &nbsp;&nbsp;● <span style="color:var(--red);">Necesita repaso</span> &nbsp;&nbsp;● <span style="color:#BBB;">Bloqueado</span></span>
+            </div>
+            <div class="knowledge-map">
+              <div class="skill-node mastered"><div class="skill-icon">➕</div><div class="skill-name">Operaciones básicas</div><div class="skill-bar"><div class="skill-bar-fill"></div></div><div class="skill-pct">100%</div></div>
+              <div class="skill-node mastered"><div class="skill-icon">🔢</div><div class="skill-name">Números enteros</div><div class="skill-bar"><div class="skill-bar-fill"></div></div><div class="skill-pct">100%</div></div>
+              <div class="skill-node mastered"><div class="skill-icon">⚖️</div><div class="skill-name">Propiedades de igualdad</div><div class="skill-bar"><div class="skill-bar-fill"></div></div><div class="skill-pct">88%</div></div>
+              <div class="skill-node needs-review" data-category="Ecuaciones lineales"><div class="skill-icon">📐</div><div class="skill-name">Ecuaciones lineales</div><div class="skill-bar"><div class="skill-bar-fill"></div></div><div class="skill-pct">—</div></div>
+              <div class="skill-node learning" data-category="Despejar variables"><div class="skill-icon">🔀</div><div class="skill-name">Despejar variables</div><div class="skill-bar"><div class="skill-bar-fill"></div></div><div class="skill-pct">—</div></div>
+              <div class="skill-node learning" data-category="Ecuaciones con fracciones"><div class="skill-icon">➗</div><div class="skill-name">Ecuaciones con fracciones</div><div class="skill-bar"><div class="skill-bar-fill"></div></div><div class="skill-pct">—</div></div>
+              <div class="skill-node learning" data-category="Ecuaciones lineales avanzadas"><div class="skill-icon">📈</div><div class="skill-name">Ecuaciones avanzadas</div><div class="skill-bar"><div class="skill-bar-fill"></div></div><div class="skill-pct">—</div></div>
+              <div class="skill-node learning" data-category="Ecuaciones con decimales"><div class="skill-icon">🔢</div><div class="skill-name">Ecuaciones con decimales</div><div class="skill-bar"><div class="skill-bar-fill"></div></div><div class="skill-pct">—</div></div>
+              <div class="skill-node learning"><div class="skill-icon">📊</div><div class="skill-name">Gráficas de funciones</div><div class="skill-bar"><div class="skill-bar-fill"></div></div><div class="skill-pct">48%</div></div>
+              <div class="skill-node locked"><div class="skill-icon">🔒</div><div class="skill-name">Sistemas de ecuaciones</div><div class="skill-bar"><div class="skill-bar-fill"></div></div><div class="skill-pct">Bloqueado</div></div>
+              <div class="skill-node locked"><div class="skill-icon">🔒</div><div class="skill-name">Inecuaciones</div><div class="skill-bar"><div class="skill-bar-fill"></div></div><div class="skill-pct">Bloqueado</div></div>
+              <div class="skill-node locked"><div class="skill-icon">🔒</div><div class="skill-name">Polinomios</div><div class="skill-bar"><div class="skill-bar-fill"></div></div><div class="skill-pct">Bloqueado</div></div>
+            </div>
+            <div style="margin-top:16px; background:var(--yellow-light); border:2px solid var(--yellow); border-radius:10px; padding:14px 16px; font-size:13px; font-weight:700; color:#6D5000;">
+              ℹ️ Progreso: <span id="map-progress-info">Completa los 15 ejercicios para actualizar tu dominio por tema.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANTALLA: PROGRESO -->
+      <div class="screen" id="screen-progreso">
+        <div class="card">
+          <div class="card-header">
+            <span style="font-size:20px;">📊</span>
+            <h2>Mi progreso y patrón de errores</h2>
+            <span class="tag tag-green">Esta sesión</span>
+          </div>
+          <div class="card-body" style="display:flex; flex-direction:column; gap:18px;">
+            <div class="stats-row">
+              <div class="stat-box"><div class="stat-val" id="stat-precision" style="color:var(--green2);">—</div><div class="stat-label">Precisión (esta sesión)</div></div>
+              <div class="stat-box"><div class="stat-val" id="stat-completed" style="color:var(--blue);">0</div><div class="stat-label">Respondidos</div></div>
+              <div class="stat-box"><div class="stat-val" id="stat-xp" style="color:var(--yellow);">0 XP</div><div class="stat-label">XP ganados</div></div>
+            </div>
+
+            <div>
+              <div style="font-size:13px; font-weight:900; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:12px;">🔍 Patrón de errores por concepto</div>
+              <div class="error-pattern" id="error-pattern-container"></div>
+            </div>
+
+            <div>
+              <div style="font-size:13px; font-weight:900; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:12px;">⚡ Ejercicios recomendados</div>
+              <div class="rec-exercises">
+                <div class="rec-ex" onclick="showScreen('ejercicio')">
+                  <div class="icon">📐</div>
+                  <div class="info"><div class="name">Ecuaciones de un paso — nivel básico</div><div class="sub">Concepto donde más fallas esta sesión</div></div>
+                  <div class="difficulty diff-hard">Urgente</div>
+                </div>
+                <div class="rec-ex" onclick="showScreen('ejercicio')">
+                  <div class="icon">🔀</div>
+                  <div class="info"><div class="name">Despejar variables — operaciones inversas</div><div class="sub">Refuerzo del concepto fundamental</div></div>
+                  <div class="difficulty diff-med">Medio</div>
+                </div>
+                <div class="rec-ex" onclick="showScreen('ejercicio')">
+                  <div class="icon">📊</div>
+                  <div class="info"><div class="name">Interpretar gráficas lineales</div><div class="sub">Visualización y análisis de datos</div></div>
+                  <div class="difficulty diff-med">Medio</div>
+                </div>
+                <div class="rec-ex" onclick="showScreen('ejercicio')">
+                  <div class="icon">⭐</div>
+                  <div class="info"><div class="name">Repaso de propiedades de igualdad</div><div class="sub">Mantener dominio alcanzado</div></div>
+                  <div class="difficulty diff-easy">Fácil</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end main-content -->
+  </div><!-- end app-wrap -->
+</div><!-- end app -->
+
+<script>
+// DATOS DE EJERCICIOS
+const exercises = [
+  {
+    title: "Ecuaciones de un paso",
+    prompt: "Resuelve la siguiente ecuación para encontrar el valor de x:",
+    math: "3x + 7 = 22",
+    options: ["x = 3", "x = 10", "x = 5", "x = 7"],
+    correct: 2,
+    tag: "tag-blue",
+    category: "Ecuaciones lineales",
+    hint1: "Recuerda que para despejar x debes primero eliminar el número que está sumando.",
+    hint2: "Resta 7 a ambos lados: 3x + 7 − 7 = 22 − 7 → esto te da 3x = 15.",
+    hint3: "Divide ambos lados entre 3: 3x ÷ 3 = 15 ÷ 3 → x = 5. ¡La respuesta es x = 5!",
+    correctSteps: [
+      { num:"1", title:"Identificar la operación que afecta a x", detail:"3x + 7 = 22 → El +7 está sumando.", ok:true },
+      { num:"2", title:"Restar 7 a ambos lados", detail:"3x + 7 − 7 = 22 − 7  →  3x = 15", ok:true },
+      { num:"3", title:"Dividir ambos lados entre 3", detail:"3x ÷ 3 = 15 ÷ 3  →  x = 5 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"Identificar la operación que afecta a x", detail:"Correcto hasta aquí.", ok:true },
+      { num:"2", title:"❌ Error: División antes de eliminar la suma", detail:"Dividiste antes de restar el 7. El orden importa.", ok:false },
+      { num:"3", title:"Resultado incorrecto", detail:"No obtuviste x = 5.", ok:false },
+    ],
+    optionErrors: {
+      0: { tag: "Error de cálculo", title: "Error detectado: Error de cálculo", desc: "Restaste 7 correctamente (3x = 15), pero al dividir obtuviste x = 3 en lugar de 5.", steps: [{ num:"1", title:"3x = 15", detail:"Correcto.", ok:true }, { num:"2", title:"❌ División incorrecta", detail:"15 ÷ 3 = 5, no 3.", ok:false }] },
+      1: { tag: "Error de procedimiento", title: "Error detectado: Error de procedimiento", desc: "Parece que sumaste 7 en lugar de restarlo, o no aplicaste la operación a ambos lados.", steps: [{ num:"1", title:"❌ Operación inversa equivocada", detail:"Para eliminar +7, resta 7 a ambos lados.", ok:false }] },
+      3: { tag: "Error conceptual", title: "Error detectado: Error conceptual", desc: "x = 7 no despeja la ecuación: 3(7) + 7 = 28, no 22.", steps: [{ num:"1", title:"❌ No se despejó la variable", detail:"Debes aislar x con operaciones inversas.", ok:false }] }
+    },
+    video: "Cómo resolver ecuaciones de un paso"
+  },
+  {
+    title: "Despejar la variable",
+    prompt: "Despeja y de la siguiente ecuación:",
+    math: "2y − 8 = 14",
+    options: ["y = 3", "y = 11", "y = 22", "y = 9"],
+    correct: 1,
+    tag: "tag-blue",
+    category: "Despejar variables",
+    hint1: "Primero elimina el −8 sumando 8 a ambos lados.",
+    hint2: "2y − 8 + 8 = 14 + 8 → 2y = 22",
+    hint3: "Ahora divide entre 2: y = 11",
+    correctSteps: [
+      { num:"1", title:"Sumar 8 a ambos lados", detail:"2y − 8 + 8 = 14 + 8  →  2y = 22", ok:true },
+      { num:"2", title:"Dividir entre 2", detail:"2y ÷ 2 = 22 ÷ 2  →  y = 11 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"Sumar 8 a ambos lados", detail:"Correcto.", ok:true },
+      { num:"2", title:"❌ Error: División incompleta", detail:"Dividiste solo un lado.", ok:false },
+    ],
+    video: "Operaciones inversas para despejar"
+  },
+  {
+    title: "Ecuación con dos operaciones",
+    prompt: "Resuelve para x:",
+    math: "4x − 5 = 19",
+    options: ["x = 3", "x = 4", "x = 6", "x = 14"],
+    correct: 2,
+    tag: "tag-blue",
+    category: "Ecuaciones lineales",
+    hint1: "Suma 5 a ambos lados primero.",
+    hint2: "Obtendrás 4x = 24",
+    hint3: "Divide entre 4: x = 6",
+    correctSteps: [
+      { num:"1", title:"Sumar 5 a ambos lados", detail:"4x − 5 + 5 = 19 + 5  →  4x = 24", ok:true },
+      { num:"2", title:"Dividir entre 4", detail:"4x ÷ 4 = 24 ÷ 4  →  x = 6 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"Operación incorrecta", detail:"No aplicaste la operación inversa correctamente.", ok:false },
+    ],
+    video: "Resolver ecuaciones en dos pasos"
+  },
+  {
+    title: "Ecuación con fracciones",
+    prompt: "Resuelve para z:",
+    math: "z/3 + 2 = 5",
+    options: ["z = 9", "z = 1", "z = 15", "z = 3"],
+    correct: 0,
+    tag: "tag-purple",
+    category: "Ecuaciones con fracciones",
+    hint1: "Primero resta 2 a ambos lados.",
+    hint2: "Tendrás z/3 = 3",
+    hint3: "Multiplica ambos lados por 3: z = 9",
+    correctSteps: [
+      { num:"1", title:"Restar 2 a ambos lados", detail:"z/3 + 2 − 2 = 5 − 2  →  z/3 = 3", ok:true },
+      { num:"2", title:"Multiplicar por 3", detail:"z/3 × 3 = 3 × 3  →  z = 9 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"Error en la operación inversa", detail:"Olvidaste aplicar la operación a ambos lados.", ok:false },
+    ],
+    video: "Ecuaciones con fracciones"
+  },
+  {
+    title: "Ecuación lineal estándar",
+    prompt: "Resuelve para x:",
+    math: "5x + 3 = 2x + 12",
+    options: ["x = 3", "x = 5", "x = 9", "x = 2"],
+    correct: 0,
+    tag: "tag-green",
+    category: "Ecuaciones lineales avanzadas",
+    hint1: "Agrupa los términos con x en un lado. Resta 2x de ambos lados.",
+    hint2: "Tendrás 3x + 3 = 12",
+    hint3: "Resta 3, luego divide entre 3: x = 3",
+    correctSteps: [
+      { num:"1", title:"Agrupar términos con x", detail:"5x − 2x + 3 = 12  →  3x + 3 = 12", ok:true },
+      { num:"2", title:"Restar 3 a ambos lados", detail:"3x + 3 − 3 = 12 − 3  →  3x = 9", ok:true },
+      { num:"3", title:"Dividir entre 3", detail:"3x ÷ 3 = 9 ÷ 3  →  x = 3 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"No agrupar correctamente", detail:"Los términos con x deben estar del mismo lado.", ok:false },
+    ],
+    video: "Ecuaciones con variables en ambos lados"
+  },
+  {
+    title: "Ecuación con decimales",
+    prompt: "Resuelve para w:",
+    math: "0.5w + 1.5 = 4.5",
+    options: ["w = 4", "w = 6", "w = 8", "w = 3"],
+    correct: 1,
+    tag: "tag-purple",
+    category: "Ecuaciones con decimales",
+    hint1: "Resta 1.5 de ambos lados.",
+    hint2: "0.5w = 3",
+    hint3: "Divide entre 0.5: w = 6",
+    correctSteps: [
+      { num:"1", title:"Restar 1.5 a ambos lados", detail:"0.5w + 1.5 − 1.5 = 4.5 − 1.5  →  0.5w = 3", ok:true },
+      { num:"2", title:"Dividir entre 0.5", detail:"0.5w ÷ 0.5 = 3 ÷ 0.5  →  w = 6 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"Restar 1.5 a ambos lados", detail:"Correcto hasta aquí.", ok:true },
+      { num:"2", title:"❌ Error al dividir entre 0.5", detail:"3 ÷ 0.5 = 6, no otro valor.", ok:false },
+    ],
+    optionErrors: {
+      0: { tag: "Error de cálculo", title: "Error detectado: Error de cálculo", desc: "0.5w = 3, entonces w = 3 ÷ 0.5 = 6.", steps: [{ num:"1", title:"0.5w = 3", detail:"Correcto.", ok:true }, { num:"2", title:"❌ División con decimales", detail:"3 ÷ 0.5 = 6.", ok:false }] },
+      2: { tag: "Error de procedimiento", title: "Error detectado: Error de procedimiento", desc: "Quizá multiplicaste por 0.5 en lugar de dividir.", steps: [{ num:"1", title:"Operación inversa", detail:"Para despejar 0.5w, divide entre 0.5.", ok:false }] },
+      3: { tag: "Error conceptual", title: "Error detectado: Error conceptual", desc: "Comprueba: 0.5(3) + 1.5 = 3, no 4.5.", steps: [{ num:"1", title:"Sustitución", detail:"Tu valor no cumple la ecuación original.", ok:false }] }
+    },
+    video: "Trabajar con decimales en ecuaciones"
+  },
+  {
+    title: "Ecuación con resta",
+    prompt: "Resuelve para a:",
+    math: "6a − 8 = 10",
+    options: ["a = 3", "a = 2", "a = 5", "a = 4"],
+    correct: 0,
+    tag: "tag-blue",
+    category: "Ecuaciones lineales",
+    hint1: "Suma 8 a ambos lados.",
+    hint2: "Tendrás 6a = 18",
+    hint3: "Divide entre 6: a = 3",
+    correctSteps: [
+      { num:"1", title:"Sumar 8 a ambos lados", detail:"6a − 8 + 8 = 10 + 8  →  6a = 18", ok:true },
+      { num:"2", title:"Dividir entre 6", detail:"6a ÷ 6 = 18 ÷ 6  →  a = 3 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"Error en el orden", detail:"Debes eliminar primero la resta.", ok:false },
+    ],
+    video: "Resolver ecuaciones paso a paso"
+  },
+  {
+    title: "Ecuación con multiplicación",
+    prompt: "Resuelve para b:",
+    math: "2b/5 = 8",
+    options: ["b = 20", "b = 16", "b = 25", "b = 18"],
+    correct: 0,
+    tag: "tag-purple",
+    category: "Ecuaciones con fracciones",
+    hint1: "Multiplica ambos lados por 5.",
+    hint2: "2b = 40",
+    hint3: "Divide entre 2: b = 20",
+    correctSteps: [
+      { num:"1", title:"Multiplicar por 5", detail:"(2b/5) × 5 = 8 × 5  →  2b = 40", ok:true },
+      { num:"2", title:"Dividir entre 2", detail:"2b ÷ 2 = 40 ÷ 2  →  b = 20 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"Error operación", detail:"Recuerda la operación inversa.", ok:false },
+    ],
+    video: "Fracciones en ecuaciones"
+  },
+  {
+    title: "Ecuación con dos variables",
+    prompt: "Resuelve para x:",
+    math: "3x + 2 = x + 8",
+    options: ["x = 2", "x = 3", "x = 5", "x = 4"],
+    correct: 1,
+    tag: "tag-green",
+    category: "Ecuaciones lineales avanzadas",
+    hint1: "Agrupa las x: resta x de ambos lados.",
+    hint2: "Tendrás 2x + 2 = 8",
+    hint3: "Resta 2, luego divide entre 2: x = 3",
+    correctSteps: [
+      { num:"1", title:"Restar x de ambos lados", detail:"3x − x + 2 = 8  →  2x + 2 = 8", ok:true },
+      { num:"2", title:"Restar 2 a ambos lados", detail:"2x + 2 − 2 = 8 − 2  →  2x = 6", ok:true },
+      { num:"3", title:"Dividir entre 2", detail:"2x ÷ 2 = 6 ÷ 2  →  x = 3 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"Error agrupación", detail:"Primero agrupa los términos con variable.", ok:false },
+    ],
+    video: "Variables en ambos lados"
+  },
+  {
+    title: "Ecuación con paréntesis",
+    prompt: "Resuelve para c:",
+    math: "2(c + 3) = 14",
+    options: ["c = 4", "c = 5", "c = 7", "c = 6"],
+    correct: 0,
+    tag: "tag-blue",
+    category: "Ecuaciones lineales",
+    hint1: "Expande el paréntesis: 2c + 6 = 14",
+    hint2: "Resta 6: 2c = 8",
+    hint3: "Divide entre 2: c = 4",
+    correctSteps: [
+      { num:"1", title:"Expandir paréntesis", detail:"2(c + 3) = 2c + 6 = 14", ok:true },
+      { num:"2", title:"Restar 6 a ambos lados", detail:"2c + 6 − 6 = 14 − 6  →  2c = 8", ok:true },
+      { num:"3", title:"Dividir entre 2", detail:"2c ÷ 2 = 8 ÷ 2  →  c = 4 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"Error paréntesis", detail:"Distribuye correctamente el 2.", ok:false },
+    ],
+    video: "Ecuaciones con paréntesis"
+  },
+  {
+    title: "Ecuación con resta y división",
+    prompt: "Resuelve para d:",
+    math: "(d − 4)/2 = 3",
+    options: ["d = 10", "d = 8", "d = 12", "d = 6"],
+    correct: 0,
+    tag: "tag-purple",
+    category: "Ecuaciones con fracciones",
+    hint1: "Multiplica ambos lados por 2.",
+    hint2: "d − 4 = 6",
+    hint3: "Suma 4: d = 10",
+    correctSteps: [
+      { num:"1", title:"Multiplicar por 2", detail:"((d − 4)/2) × 2 = 3 × 2  →  d − 4 = 6", ok:true },
+      { num:"2", title:"Sumar 4 a ambos lados", detail:"d − 4 + 4 = 6 + 4  →  d = 10 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"Error orden", detail:"Multiplica primero, luego suma.", ok:false },
+    ],
+    video: "Fracciones y operaciones"
+  },
+  {
+    title: "Ecuación lineal mixta",
+    prompt: "Resuelve para e:",
+    math: "4e − 7 = e + 5",
+    options: ["e = 4", "e = 2", "e = 6", "e = 3"],
+    correct: 0,
+    tag: "tag-green",
+    category: "Ecuaciones lineales avanzadas",
+    hint1: "Agrupa las e: resta e de ambos lados.",
+    hint2: "Tendrás 3e − 7 = 5",
+    hint3: "Suma 7, luego divide entre 3: e = 4",
+    correctSteps: [
+      { num:"1", title:"Restar e de ambos lados", detail:"4e − e − 7 = 5  →  3e − 7 = 5", ok:true },
+      { num:"2", title:"Sumar 7 a ambos lados", detail:"3e − 7 + 7 = 5 + 7  →  3e = 12", ok:true },
+      { num:"3", title:"Dividir entre 3", detail:"3e ÷ 3 = 12 ÷ 3  →  e = 4 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"Error agrupación", detail:"Mueve todas las variables a un lado.", ok:false },
+    ],
+    video: "Resolver ecuaciones complejas"
+  },
+  {
+    title: "Ecuación con dos pasos",
+    prompt: "Resuelve para f:",
+    math: "5(f + 2) = 30",
+    options: ["f = 4", "f = 6", "f = 5", "f = 3"],
+    correct: 0,
+    tag: "tag-blue",
+    category: "Ecuaciones lineales",
+    hint1: "Expande: 5f + 10 = 30",
+    hint2: "Resta 10: 5f = 20",
+    hint3: "Divide entre 5: f = 4",
+    correctSteps: [
+      { num:"1", title:"Expandir paréntesis", detail:"5(f + 2) = 5f + 10 = 30", ok:true },
+      { num:"2", title:"Restar 10 a ambos lados", detail:"5f + 10 − 10 = 30 − 10  →  5f = 20", ok:true },
+      { num:"3", title:"Dividir entre 5", detail:"5f ÷ 5 = 20 ÷ 5  →  f = 4 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"Error distribución", detail:"Multiplica cada término dentro del paréntesis.", ok:false },
+    ],
+    video: "Paréntesis en ecuaciones"
+  },
+  {
+    title: "Ecuación con decimales avanzada",
+    prompt: "Resuelve para g:",
+    math: "0.3g + 0.6 = 1.5",
+    options: ["g = 2", "g = 3", "g = 4", "g = 5"],
+    correct: 1,
+    tag: "tag-purple",
+    category: "Ecuaciones con decimales",
+    hint1: "Resta 0.6 de ambos lados.",
+    hint2: "0.3g = 0.9",
+    hint3: "Divide entre 0.3: g = 3",
+    correctSteps: [
+      { num:"1", title:"Restar 0.6 a ambos lados", detail:"0.3g + 0.6 − 0.6 = 1.5 − 0.6  →  0.3g = 0.9", ok:true },
+      { num:"2", title:"Dividir entre 0.3", detail:"0.3g ÷ 0.3 = 0.9 ÷ 0.3  →  g = 3 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"Restar 0.6 a ambos lados", detail:"Correcto hasta aquí.", ok:true },
+      { num:"2", title:"❌ Error al dividir decimales", detail:"0.9 ÷ 0.3 = 3, no otro valor. Revisa la división.", ok:false },
+    ],
+    optionErrors: {
+      0: { tag: "Error de cálculo", title: "Error detectado: Error de cálculo", desc: "Restaste bien, pero al dividir obtuviste un valor demasiado bajo.", steps: [{ num:"1", title:"0.3g = 0.9", detail:"Correcto.", ok:true }, { num:"2", title:"❌ División incorrecta", detail:"0.9 ÷ 0.3 = 3, no 2.", ok:false }] },
+      2: { tag: "Error de procedimiento", title: "Error detectado: Error de procedimiento", desc: "Puede que hayas multiplicado en lugar de dividir entre 0.3.", steps: [{ num:"1", title:"Operación inversa equivocada", detail:"Para despejar 0.3g, divide entre 0.3.", ok:false }] },
+      3: { tag: "Error conceptual", title: "Error detectado: Error conceptual", desc: "Verifica sustituyendo: 0.3(5) + 0.6 = 2.1, no es 1.5.", steps: [{ num:"1", title:"Comprobar la solución", detail:"Sustituye tu respuesta en la ecuación original.", ok:false }] }
+    },
+    video: "Decimales en ecuaciones"
+  },
+  {
+    title: "Ecuación con variables en ambos lados",
+    prompt: "Resuelve para h:",
+    math: "7h + 3 = 3h + 19",
+    options: ["h = 4", "h = 8", "h = 6", "h = 5"],
+    correct: 0,
+    tag: "tag-green",
+    category: "Ecuaciones lineales avanzadas",
+    hint1: "Agrupa: resta 3h de ambos lados.",
+    hint2: "4h + 3 = 19",
+    hint3: "Resta 3, luego divide entre 4: h = 4",
+    correctSteps: [
+      { num:"1", title:"Restar 3h de ambos lados", detail:"7h − 3h + 3 = 19  →  4h + 3 = 19", ok:true },
+      { num:"2", title:"Restar 3 a ambos lados", detail:"4h + 3 − 3 = 19 − 3  →  4h = 16", ok:true },
+      { num:"3", title:"Dividir entre 4", detail:"4h ÷ 4 = 16 ÷ 4  →  h = 4 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"Error agrupación", detail:"Agrupa correctamente los términos.", ok:false },
+    ],
+    video: "Ecuaciones complejas con variables"
+  },
+  {
+    title: "Ecuación con negativos",
+    prompt: "Resuelve para i:",
+    math: "-2i + 9 = -7",
+    options: ["i = 8", "i = 4", "i = -8", "i = 2"],
+    correct: 0,
+    tag: "tag-blue",
+    category: "Ecuaciones lineales",
+    hint1: "Resta 9 de ambos lados.",
+    hint2: "-2i = -16",
+    hint3: "Divide entre -2: i = 8",
+    correctSteps: [
+      { num:"1", title:"Restar 9 de ambos lados", detail:"-2i + 9 − 9 = -7 − 9  →  -2i = -16", ok:true },
+      { num:"2", title:"Dividir entre -2", detail:"-2i ÷ -2 = -16 ÷ -2  →  i = 8 ✓", ok:true },
+    ],
+    errorSteps: [
+      { num:"1", title:"Error con negativos", detail:"Ten cuidado con el signo negativo.", ok:false },
+    ],
+    video: "Ecuaciones con números negativos"
+  }
+];
+
+const ERROR_TEMPLATES = {
+  procedimiento: {
+    tag: 'Error de procedimiento',
+    title: 'Error detectado: Error de procedimiento',
+    desc: 'No aplicaste las operaciones en el orden correcto o en ambos lados de la igualdad.'
+  },
+  calculo: {
+    tag: 'Error de cálculo',
+    title: 'Error detectado: Error de cálculo',
+    desc: 'El procedimiento era adecuado, pero hubo un error al calcular el resultado final.'
+  },
+  conceptual: {
+    tag: 'Error conceptual',
+    title: 'Error detectado: Error conceptual',
+    desc: 'La respuesta no cumple la ecuación; revisa el concepto de despejar la variable.'
+  }
+};
+
+const TRACKED_CATEGORIES = [
+  'Ecuaciones lineales',
+  'Despejar variables',
+  'Ecuaciones con fracciones',
+  'Ecuaciones lineales avanzadas',
+  'Ecuaciones con decimales'
+];
+
+function enrichOptionErrors(ex) {
+  if (ex.optionErrors) return;
+  ex.optionErrors = {};
+  const types = ['procedimiento', 'calculo', 'conceptual'];
+  ex.options.forEach((_, i) => {
+    if (i === ex.correct) return;
+    const t = ERROR_TEMPLATES[types[(i + ex.correct) % types.length]];
+    ex.optionErrors[i] = { tag: t.tag, title: t.title, desc: t.desc, steps: ex.errorSteps };
+  });
+}
+
+exercises.forEach(enrichOptionErrors);
+
+let currentExerciseIndex = 0;
+let selectedCorrect = null;
+let selectedOptionIndex = null;
+let hintLevel = 0;
+let lastXpGain = 0;
+let sessionStats = {
+  attempts: [],
+  answered: new Set(),
+  xp: 0,
+  byCategory: {}
+};
+
+TRACKED_CATEGORIES.forEach(c => {
+  sessionStats.byCategory[c] = { attempts: 0, errors: 0 };
+});
+
+function getErrorFeedback(ex, optionIndex) {
+  if (ex.optionErrors && ex.optionErrors[optionIndex]) {
+    return ex.optionErrors[optionIndex];
+  }
+  const types = ['procedimiento', 'calculo', 'conceptual'];
+  const t = ERROR_TEMPLATES[types[optionIndex % types.length]];
+  return { tag: t.tag, title: t.title, desc: t.desc, steps: ex.errorSteps };
+}
+
+function recordAttempt(ex, isCorrect, optionIndex) {
+  sessionStats.attempts.push({
+    index: currentExerciseIndex,
+    category: ex.category,
+    correct: isCorrect,
+    optionIndex: optionIndex,
+    at: Date.now()
+  });
+  if (TRACKED_CATEGORIES.includes(ex.category)) {
+    const cat = sessionStats.byCategory[ex.category];
+    cat.attempts++;
+    if (!isCorrect) cat.errors++;
+  }
+  lastXpGain = 0;
+  if (!sessionStats.answered.has(currentExerciseIndex)) {
+    sessionStats.answered.add(currentExerciseIndex);
+    lastXpGain = isCorrect ? 20 : 5;
+    sessionStats.xp += lastXpGain;
+  }
+  updateProgressUI();
+}
+
+function updateProgressUI() {
+  const total = sessionStats.attempts.length;
+  const correctAttempts = sessionStats.attempts.filter(a => a.correct).length;
+  const pct = total ? Math.round((correctAttempts / total) * 100) : 0;
+  const answered = sessionStats.answered.size;
+  const unitPct = Math.min(100, Math.round((answered / exercises.length) * 100));
+
+  const precEl = document.getElementById('stat-precision');
+  const compEl = document.getElementById('stat-completed');
+  const xpEl = document.getElementById('stat-xp');
+  const unitBar = document.getElementById('unit-progress');
+  const xpBadge = document.querySelector('.xp-badge .xp');
+
+  if (precEl) precEl.textContent = total ? pct + '%' : '—';
+  if (compEl) compEl.textContent = String(answered);
+  if (xpEl) xpEl.textContent = sessionStats.xp + ' XP';
+  if (unitBar) unitBar.style.width = unitPct + '%';
+  if (xpBadge) xpBadge.textContent = '⭐ ' + sessionStats.xp + ' XP';
+
+  renderErrorPatterns();
+  updateKnowledgeMap();
+  updateMapInfo();
+}
+
+function renderErrorPatterns() {
+  const container = document.getElementById('error-pattern-container');
+  if (!container) return;
+  const rows = TRACKED_CATEGORIES.map(cat => {
+    const s = sessionStats.byCategory[cat];
+    const errPct = s.attempts ? Math.round((s.errors / s.attempts) * 100) : 0;
+    const color = errPct >= 60 ? 'var(--red)' : errPct >= 35 ? 'var(--yellow)' : 'var(--green2)';
+    const textColor = errPct >= 60 ? 'var(--red)' : errPct >= 35 ? '#7A5500' : 'var(--green)';
+    const label = s.attempts ? errPct + '% errores' : 'Sin intentos';
+    return `<div class="pattern-row">
+      <div class="pattern-name">${cat}</div>
+      <div class="pattern-bar-wrap"><div class="pattern-bar-fill" style="width:${errPct}%; background:${color};"></div></div>
+      <div class="pattern-pct" style="color:${textColor};">${label}</div>
+    </div>`;
+  }).join('');
+  container.innerHTML = rows || '<div style="font-size:13px;color:var(--muted);">Responde ejercicios para ver tu patrón de errores.</div>';
+}
+
+function updateKnowledgeMap() {
+  document.querySelectorAll('.skill-node[data-category]').forEach(node => {
+    const cat = node.getAttribute('data-category');
+    const s = sessionStats.byCategory[cat];
+    if (!s || !s.attempts) return;
+    const mastery = Math.round(((s.attempts - s.errors) / s.attempts) * 100);
+    const fill = node.querySelector('.skill-bar-fill');
+    const pct = node.querySelector('.skill-pct');
+    if (fill) fill.style.width = mastery + '%';
+    if (pct) pct.textContent = mastery + '%';
+    node.classList.remove('mastered', 'learning', 'needs-review');
+    if (mastery >= 80) node.classList.add('mastered');
+    else if (mastery >= 50) node.classList.add('learning');
+    else node.classList.add('needs-review');
+  });
+}
+
+function updateMapInfo() {
+  const el = document.getElementById('map-progress-info');
+  if (!el) return;
+  const answered = sessionStats.answered.size;
+  const total = exercises.length;
+  if (!answered) {
+    el.innerHTML = 'Completa los <strong>15 ejercicios</strong> para actualizar tu dominio por tema.';
+    return;
+  }
+  let weakest = null;
+  let maxErr = -1;
+  TRACKED_CATEGORIES.forEach(cat => {
+    const s = sessionStats.byCategory[cat];
+    if (s.attempts && s.errors / s.attempts > maxErr) {
+      maxErr = s.errors / s.attempts;
+      weakest = cat;
+    }
+  });
+  const main = weakest || 'Ecuaciones lineales';
+  const s = sessionStats.byCategory[main];
+  const mastery = s.attempts ? Math.round(((s.attempts - s.errors) / s.attempts) * 100) : 0;
+  el.innerHTML = `Vas <strong>${answered}/${total} ejercicios</strong>. Dominio en <strong>${main}</strong>: <strong>${mastery}%</strong>.`;
+}
+
+const VIDEO_EMBEDS = {
+  "Cómo resolver ecuaciones de un paso": "https://www.youtube.com/embed/f15zA0PhSek?rel=0",
+  "Operaciones inversas para despejar": "https://www.youtube.com/embed/f15zA0PhSek?rel=0",
+  "Resolver ecuaciones en dos pasos": "https://www.youtube.com/embed/f15zA0PhSek?rel=0",
+  "Ecuaciones con fracciones": "https://www.youtube.com/embed/f15zA0PhSek?rel=0",
+  "Ecuaciones con variables en ambos lados": "https://www.youtube.com/embed/f15zA0PhSek?rel=0",
+  "Trabajar con decimales en ecuaciones": "https://www.youtube.com/embed/f15zA0PhSek?rel=0",
+  "Resolver ecuaciones paso a paso": "https://www.youtube.com/embed/f15zA0PhSek?rel=0",
+  "Fracciones en ecuaciones": "https://www.youtube.com/embed/f15zA0PhSek?rel=0",
+  "Variables en ambos lados": "https://www.youtube.com/embed/f15zA0PhSek?rel=0",
+  "Ecuaciones con paréntesis": "https://www.youtube.com/embed/f15zA0PhSek?rel=0",
+  "Fracciones y operaciones": "https://www.youtube.com/embed/f15zA0PhSek?rel=0",
+  "Resolver ecuaciones complejas": "https://www.youtube.com/embed/f15zA0PhSek?rel=0",
+  "Paréntesis en ecuaciones": "https://www.youtube.com/embed/f15zA0PhSek?rel=0",
+  "Decimales en ecuaciones": "https://www.youtube.com/embed/f15zA0PhSek?rel=0",
+  "Ecuaciones complejas con variables": "https://www.youtube.com/embed/f15zA0PhSek?rel=0",
+  "Ecuaciones con números negativos": "https://www.youtube.com/embed/f15zA0PhSek?rel=0"
+};
+const DEFAULT_VIDEO = "https://www.youtube.com/embed/f15zA0PhSek?rel=0";
+
+function startApp() {
+  const welcome = document.getElementById('welcome');
+  const app = document.getElementById('app');
+  if (!app) {
+    console.error('No se encontró #app en la página.');
+    return;
+  }
+  // Si el HTML quedó mal anidado, sacar #app al body
+  if (welcome && welcome.contains(app)) {
+    document.body.appendChild(app);
+  }
+  try {
+    app.classList.add('is-ready');
+    app.style.display = 'block';
+    if (welcome) welcome.style.display = 'none';
+    renderCounterDots();
+    updateProgressUI();
+    loadExercise(0);
+  } catch (err) {
+    console.error('Error al iniciar prototipo:', err);
+    if (welcome) welcome.style.display = 'block';
+    app.classList.remove('is-ready');
+    app.style.display = 'none';
+    alert('Hubo un error al cargar los ejercicios. Recarga la página (Ctrl+F5).');
+  }
+}
+
+// Cargar usuario y abrir el prototipo automáticamente
+fetch('/api/user')
+  .then(r => r.json())
+  .then(d => {
+    if (d.usuario) {
+      document.getElementById('user-name').textContent = '👤 ' + d.usuario;
+      startApp();
+    }
+  })
+  .catch(e => console.log('Error cargando usuario:', e));
+
+function renderCounterDots() {
+  const dots = document.getElementById('counter-dots');
+  dots.innerHTML = '';
+  for (let i = 0; i < exercises.length; i++) {
+    const dot = document.createElement('div');
+    const done = sessionStats.answered.has(i);
+    dot.className = 'dot' + (i === currentExerciseIndex ? ' active' : '') + (done ? ' done' : '');
+    dot.title = 'Ejercicio ' + (i + 1);
+    dot.onclick = () => loadExercise(i);
+    dots.appendChild(dot);
+  }
+}
+
+function loadExercise(index) {
+  if (index < 0 || index >= exercises.length) return;
+  
+  currentExerciseIndex = index;
+  const ex = exercises[index];
+  hintLevel = 0;
+  selectedCorrect = null;
+  selectedOptionIndex = null;
+  
+  document.getElementById('current-ex').textContent = index + 1;
+  document.getElementById('total-ex').textContent = exercises.length;
+  const titleEl = document.getElementById('exercise-title');
+  if (titleEl) titleEl.textContent = ex.title || 'Ejercicio de práctica';
+  document.getElementById('exercise-tag').textContent = ex.category;
+  document.getElementById('exercise-tag').className = 'tag ' + ex.tag;
+  document.getElementById('exercise-prompt').innerHTML =
+    ex.prompt + '<span class="math" id="exercise-math">' + ex.math + '</span>';
+  
+  const optionsDiv = document.getElementById('options');
+  optionsDiv.innerHTML = '';
+  ex.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => selectOption(btn, i, i === ex.correct);
+    optionsDiv.appendChild(btn);
+  });
+  
+  document.getElementById('hint-text').textContent = ex.hint1;
+  document.getElementById('verify-btn').disabled = true;
+  document.getElementById('step-feedback').style.display = 'none';
+  document.getElementById('hint-box').style.display = 'none';
+  document.getElementById('nav-exercises').style.display = 'flex';
+  
+  document.getElementById('prev-btn').disabled = index === 0;
+  document.getElementById('next-btn').disabled = index === exercises.length - 1;
+  
+  renderCounterDots();
+  document.getElementById('step-question').scrollIntoView({ behavior: 'smooth' });
+}
+
+function selectOption(btn, index, correct) {
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedOptionIndex = index;
+  selectedCorrect = correct;
+  document.getElementById('verify-btn').disabled = false;
+}
+
+function verifyAnswer() {
+  const ex = exercises[currentExerciseIndex];
+  document.querySelectorAll('.option-btn').forEach(btn => {
+    if (btn.classList.contains('selected')) {
+      btn.classList.remove('selected');
+      btn.classList.add(selectedCorrect ? 'correct' : 'wrong');
+    }
+  });
+  
+  // Mark correct option always
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    if (i === ex.correct) btn.classList.add('correct');
+  });
+
+  document.getElementById('verify-btn').disabled = true;
+  document.getElementById('step-feedback').style.display = 'block';
+
+  const icon = document.getElementById('feedback-icon');
+  const title = document.getElementById('feedback-title');
+  const tag = document.getElementById('feedback-tag');
+  const errSum = document.getElementById('error-summary');
+  const errTitle = document.getElementById('err-title');
+  const errDesc = document.getElementById('err-desc');
+  const sumIcon = document.getElementById('summary-icon');
+
+  recordAttempt(ex, selectedCorrect, selectedOptionIndex);
+
+  if (selectedCorrect) {
+    icon.textContent = '✅';
+    title.textContent = '¡Respuesta correcta!';
+    tag.className = 'tag tag-green';
+    tag.textContent = 'Correcto';
+    errSum.classList.add('success');
+    sumIcon.textContent = '🎉';
+    errTitle.style.color = 'var(--green)';
+    errTitle.textContent = '¡Excelente razonamiento!';
+    errDesc.style.color = 'var(--green)';
+    errDesc.textContent = lastXpGain
+      ? 'Aplicaste correctamente los pasos. +' + lastXpGain + ' XP.'
+      : 'Aplicaste correctamente los pasos. (ya habías respondido este ejercicio).';
+    buildSteps(ex.correctSteps);
+    setTimeout(() => confetti(), 300);
+  } else {
+    const fb = getErrorFeedback(ex, selectedOptionIndex);
+    icon.textContent = '❌';
+    title.textContent = 'Análisis de tu error';
+    tag.className = 'tag tag-red';
+    tag.textContent = fb.tag;
+    errSum.classList.remove('success');
+    sumIcon.textContent = '🧠';
+    errTitle.style.color = 'var(--red)';
+    errTitle.textContent = fb.title;
+    errDesc.style.color = '#8B1A1A';
+    errDesc.textContent = fb.desc;
+    buildSteps(fb.steps || ex.errorSteps);
+  }
+  
+  document.getElementById('video-title').textContent = '📹 Video: ' + ex.video;
+  document.getElementById('video-sub').textContent = 'Khan Academy · Concepto relacionado';
+  
+  renderCounterDots();
+  document.getElementById('step-feedback').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function buildSteps(steps) {
+  const list = document.getElementById('step-list');
+  list.innerHTML = '';
+  steps.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'step-item' + (s.ok === false ? ' error-step' : '');
+    const numClass = s.ok === true ? 'ok' : s.ok === false ? 'bad' : 'neutral';
+    div.innerHTML = `<div class="step-num ${numClass}">${s.num}</div><div class="step-body"><div class="step-title">${s.title}</div><div class="step-detail">${s.detail}</div></div>`;
+    list.appendChild(div);
+  });
+}
+
+function showHint() {
+  const ex = exercises[currentExerciseIndex];
+  const hints = [ex.hint1, ex.hint2, ex.hint3];
+  const box = document.getElementById('hint-box');
+  const txt = document.getElementById('hint-text');
+  box.style.display = 'block';
+  txt.textContent = hints[hintLevel % hints.length];
+  document.getElementById('hint-box').querySelector('.hint-title').textContent = '💡 Pista adaptativa (nivel ' + (hintLevel + 1) + ' de 3)';
+  hintLevel++;
+  speakText(hints[(hintLevel - 1) % hints.length]);
+}
+
+function showVideoPlayer() {
+  const ex = exercises[currentExerciseIndex];
+  const p = document.getElementById('video-player');
+  const iframe = document.getElementById('video-iframe');
+  const label = document.getElementById('video-player-label');
+  const url = VIDEO_EMBEDS[ex.video] || DEFAULT_VIDEO;
+  if (iframe) iframe.src = url;
+  if (label) label.textContent = ex.video;
+  p.style.display = 'block';
+  p.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function hideVideoPlayer() {
+  const p = document.getElementById('video-player');
+  const iframe = document.getElementById('video-iframe');
+  if (iframe) iframe.src = '';
+  if (p) p.style.display = 'none';
+}
+
+function retryQuestion() {
+  document.querySelectorAll('.option-btn').forEach(b => {
+    b.classList.remove('selected','correct','wrong');
+  });
+  document.getElementById('verify-btn').disabled = true;
+  document.getElementById('step-feedback').style.display = 'none';
+  document.getElementById('hint-box').style.display = 'none';
+  selectedCorrect = null;
+  selectedOptionIndex = null;
+  hintLevel = 0;
+}
+
+function nextQuestion() {
+  if (currentExerciseIndex < exercises.length - 1) {
+    loadExercise(currentExerciseIndex + 1);
+  } else {
+    alert('🎉 ¡Completaste todos los ejercicios!\n\nEn el sistema real, se generarían nuevos ejercicios adaptados a tu nivel.');
+  }
+}
+
+function previousQuestion() {
+  if (currentExerciseIndex > 0) {
+    loadExercise(currentExerciseIndex - 1);
+  }
+}
+
+function speakText(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES'; 
+  u.rate = 0.9;
+  const voices = window.speechSynthesis.getVoices();
+  const v = voices.find(x => x.lang.startsWith('es'));
+  if (v) u.voice = v;
+  window.speechSynthesis.speak(u);
+}
+
+function mathToSpeech(text) {
+  return text
+    .replace(/(\d+)x/g, '$1 por x')
+    .replace(/x/g, 'equis')
+    .replace(/[=\+\-\*\/]/g, match => {
+      const symbols = { '=': 'igual', '+': 'más', '-': 'menos', '*': 'por', '/': 'dividido por' };
+      return ' ' + (symbols[match] || match) + ' ';
+    });
+}
+
+function playTTS() {
+  const btn = document.getElementById('tts-btn');
+  const ex = exercises[currentExerciseIndex];
+  if (!window.speechSynthesis) {
+    alert('Tu navegador no soporta lectura en voz alta.');
+    return;
+  }
+  btn.textContent = '🔊 Leyendo...';
+  btn.disabled = true;
+  const text = ex.prompt + ' ' + mathToSpeech(ex.math);
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES';
+  u.rate = 0.9;
+  const voices = window.speechSynthesis.getVoices();
+  const v = voices.find(x => x.lang.startsWith('es'));
+  if (v) u.voice = v;
+  u.onend = () => {
+    btn.textContent = '🔊 Escuchar';
+    btn.disabled = false;
+  };
+  u.onerror = () => {
+    btn.textContent = '🔊 Escuchar';
+    btn.disabled = false;
+  };
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+
+if (window.speechSynthesis) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  const map = { ejercicio: 0, mapa: 1, progreso: 2 };
+  document.querySelectorAll('.nav-item')[map[name]].classList.add('active');
+  if (name === 'progreso' || name === 'mapa') updateProgressUI();
+}
+
+function confetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.style.display = 'block';
+  canvas.width = window.innerWidth; 
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  const colors = ['#006B54','#00A651','#1865F2','#FFB100','#D92B2B','#9C27B0'];
+  const parts = Array.from({length:120}, () => ({
+    x: Math.random()*canvas.width, 
+    y: -10,
+    vx: (Math.random()-.5)*5, 
+    vy: 2+Math.random()*4,
+    color: colors[Math.floor(Math.random()*colors.length)],
+    size: 6+Math.random()*8, 
+    rot: Math.random()*360, 
+    rv: (Math.random()-.5)*6
+  }));
+  
+  let frame = 0;
+  const anim = setInterval(() => {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    parts.forEach(p => {
+      ctx.save(); 
+      ctx.translate(p.x,p.y); 
+      ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.color; 
+      ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size/2);
+      ctx.restore();
+      p.x+=p.vx; 
+      p.y+=p.vy; 
+      p.rot+=p.rv; 
+      p.vy+=0.07;
+    });
+    if (++frame > 100){ 
+      clearInterval(anim); 
+      ctx.clearRect(0,0,canvas.width,canvas.height); 
+      canvas.style.display='none'; 
+    }
+  }, 16);
+}
+</script>
+</body>
+</html>

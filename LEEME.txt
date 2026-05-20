@@ -1,0 +1,49 @@
+Khan Academy — Prototipo de retroalimentación adaptativa
+=======================================================
+
+REQUISITOS
+  - Python 3.10 o superior (https://www.python.org/downloads/)
+  - Conexion a internet la primera vez (para instalar Flask)
+
+INSTALACION (solo la primera vez)
+  1. Abre esta carpeta en el Explorador de archivos.
+  2. En la barra de direcciones escribe: cmd  y pulsa Enter.
+  3. Ejecuta:
+       pip install -r requirements.txt
+
+EJECUTAR EL PROTOTIPO
+  En la misma ventana de cmd:
+       python abrir.py
+
+  Se abrira el navegador en http://localhost:5000
+
+INICIAR SESION
+  Puedes registrarte con cualquier usuario nuevo (minimo 4 caracteres en la contraseña).
+  Usuarios de ejemplo ya guardados en credentials.json:
+    - Usuario: test     Contraseña: 123
+    - Usuario: leona    Contraseña: 123456
+    - Usuario: leonardo@gmail.com   Contraseña: 123456
+
+CONTENIDO
+  - 15 ejercicios de ecuaciones con retroalimentacion por opcion
+  - Mapa de conocimiento y progreso que se actualizan en la sesion
+  - Pantalla de login con registro
+
+PROBLEMAS FRECUENTES
+  - "python no se reconoce": instala Python y marca "Add to PATH".
+  - Puerto ocupado: cierra otra ventana que use el puerto 5000.
+  - pip no funciona: prueba  py -m pip install -r requirements.txt
+
+Para cerrar el servidor: Ctrl+C en la ventana de cmd.
+
+VISUAL STUDIO CODE
+  1. Archivo - Abrir carpeta - selecciona esta carpeta (khan_prototipo).
+  2. Instala la extension "Python" de Microsoft si te lo pide.
+  3. Terminal - Nueva terminal, y ejecuta:
+       pip install -r requirements.txt
+     (o Ctrl+Shift+P - "Tasks: Run Task" - "pip: instalar dependencias")
+  4. Abre abrir.py y pulsa F5
+     (o Run - "Khan Prototipo — Servidor").
+  5. El navegador abrira http://localhost:5000
+
+  Atajo: Ctrl+Shift+B ejecuta abrir.py como tarea de compilacion.
